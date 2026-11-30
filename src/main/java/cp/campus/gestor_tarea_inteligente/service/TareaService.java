@@ -39,6 +39,15 @@ public class TareaService {
         return toResponse(buscar(id));
     }
 
+    public TareaResponse actualizar(Long id, TareaRequest request) {
+        Tarea tarea = buscar(id);
+        Usuario usuario = usuarioService.buscar(request.usuarioId());
+        Categoria categoria = categoriaService.buscar(request.categoriaId());
+        tarea.actualizar(request.titulo().trim(), request.descripcion(), request.fechaEntrega(),
+                request.prioridad(), usuario, categoria);
+        return toResponse(tarea);
+    }
+
     public TareaResponse completar(Long id) {
         Tarea tarea = buscar(id);
         tarea.marcarComoCompletada();

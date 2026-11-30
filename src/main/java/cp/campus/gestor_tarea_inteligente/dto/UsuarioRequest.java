@@ -15,7 +15,7 @@ public record UsuarioRequest(
         String email,
 
         @NotBlank
-        @Size(max = 100)
+        @Size(max = 20)
         String telefono
 ) {
 }

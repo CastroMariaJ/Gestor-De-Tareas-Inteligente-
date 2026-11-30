@@ -35,3 +35,8 @@ out/
 
 ### VS Code ###
 .vscode/
+
+# Configuracion local
+.env
+.env.*
+!.env.example

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -17,10 +18,10 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
 
     public UsuarioResponse crear(UsuarioRequest request) {
-        String email = request.email().trim().toLowerCase();
-        usuarioRepository.findByEmail(email).ifPresent(usuario -> {
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        if (usuarioRepository.existsByEmailIgnoreCase(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El correo ya está registrado");
-        });
+        }
         Usuario usuario = new Usuario(request.nombre().trim(), email, request.telefono().trim());
         return toResponse(usuarioRepository.save(usuario));
     }
