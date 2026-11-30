@@ -3,6 +3,7 @@ package cp.campus.gestor_tarea_inteligente.controller;
 import cp.campus.gestor_tarea_inteligente.dto.CategoriaRequest;
 import cp.campus.gestor_tarea_inteligente.dto.CategoriaResponse;
 import cp.campus.gestor_tarea_inteligente.service.CategoriaService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,6 +19,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/categorias")
+@SecurityRequirement(name = "bearerAuth")
 @RequiredArgsConstructor
 public class CategoriaController {
     private final CategoriaService categoriaService;

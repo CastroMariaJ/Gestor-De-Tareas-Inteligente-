@@ -7,9 +7,7 @@ import cp.campus.gestor_tarea_inteligente.entity.Tarea;
 import cp.campus.gestor_tarea_inteligente.repository.RecordatorioRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -20,13 +18,13 @@ public class RecordatorioService {
     private final RecordatorioRepository recordatorioRepository;
     private final TareaService tareaService;
 
-    public RecordatorioResponse crear(RecordatorioRequest request) {
-        Tarea tarea = tareaService.buscar(request.tareaId());
+    public RecordatorioResponse crear(RecordatorioRequest request, Long usuarioId) {
+        Tarea tarea = tareaService.buscar(request.tareaId(), usuarioId);
         return toResponse(recordatorioRepository.save(new Recordatorio(request.fechaHora(), tarea)));
     }
 
-    public List<RecordatorioResponse> listar() {
-        return recordatorioRepository.findAll().stream().map(this::toResponse).toList();
+    public List<RecordatorioResponse> listar(Long usuarioId) {
+        return recordatorioRepository.findAllByTarea_Usuario_Id(usuarioId).stream().map(this::toResponse).toList();
     }
 
     private RecordatorioResponse toResponse(Recordatorio recordatorio) {

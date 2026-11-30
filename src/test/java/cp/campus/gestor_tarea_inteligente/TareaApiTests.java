@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -24,6 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
+@ActiveProfiles("test")
 @AutoConfigureMockMvc
 @Transactional
 class TareaApiTests {
@@ -50,7 +52,7 @@ class TareaApiTests {
 
         recargarDesdeBase();
 
-        mvc.perform(get(ubicacion))
+        mvc.perform(get(ubicacion).with(IdentidadPrueba.usuario(usuario.getId())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.titulo").value("Estudiar Spring"))
                 .andExpect(jsonPath("$.descripcion").value("Repasar los DTO"))
@@ -60,7 +62,7 @@ class TareaApiTests {
                 .andExpect(jsonPath("$.nombreCategoria").value("Estudio"))
                 .andExpect(jsonPath("$.completado").value(false));
 
-        mvc.perform(get("/api/tareas"))
+        mvc.perform(get("/api/tareas").with(IdentidadPrueba.usuario(usuario.getId())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.titulo == 'Estudiar Spring')]").isNotEmpty());
     }
@@ -69,19 +71,19 @@ class TareaApiTests {
     void finalizaYConservaElEstadoAlActualizar() throws Exception {
         String ubicacion = crearTarea();
 
-        mvc.perform(patch(ubicacion + "/finalizar"))
+        mvc.perform(patch(ubicacion + "/finalizar").with(IdentidadPrueba.usuario(usuario.getId())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.completado").value(true));
 
         recargarDesdeBase();
 
-        mvc.perform(post(ubicacion + "/completar"))
+        mvc.perform(post(ubicacion + "/completar").with(IdentidadPrueba.usuario(usuario.getId())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.completado").value(true));
 
         Categoria otraCategoria = new Categoria("Proyecto");
         entityManager.persist(otraCategoria);
-        mvc.perform(put(ubicacion).contentType(MediaType.APPLICATION_JSON).content(
+        mvc.perform(put(ubicacion).with(IdentidadPrueba.usuario(usuario.getId())).contentType(MediaType.APPLICATION_JSON).content(
                         tarea("Estudiar JPA", "ALTA", "2026-12-21", usuario.getId(), otraCategoria.getId())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.categoriaId").value(otraCategoria.getId()))
@@ -89,7 +91,7 @@ class TareaApiTests {
 
         recargarDesdeBase();
 
-        mvc.perform(get(ubicacion))
+        mvc.perform(get(ubicacion).with(IdentidadPrueba.usuario(usuario.getId())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.titulo").value("Estudiar JPA"))
                 .andExpect(jsonPath("$.prioridad").value("ALTA"))
@@ -99,27 +101,27 @@ class TareaApiTests {
 
     @Test
     void rechazaTareaSinReferenciasYConPrioridadAntigua() throws Exception {
-        mvc.perform(post("/api/tareas").contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(post("/api/tareas").with(IdentidadPrueba.usuario(usuario.getId())).contentType(MediaType.APPLICATION_JSON).content("""
                         {"titulo":"Estudiar Spring","fechaEntrega":"2026-12-20","prioridad":"MEDIA"}
                         """))
                 .andExpect(status().isBadRequest());
-        mvc.perform(post("/api/tareas").contentType(MediaType.APPLICATION_JSON).content(
+        mvc.perform(post("/api/tareas").with(IdentidadPrueba.usuario(usuario.getId())).contentType(MediaType.APPLICATION_JSON).content(
                         tarea("Estudiar Spring", "Media", "2026-12-20", usuario.getId(), categoria.getId())))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
     void aceptaDescripcionOpcionalYRechazaReferenciasQueNoExisten() throws Exception {
-        mvc.perform(post("/api/tareas").contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(post("/api/tareas").with(IdentidadPrueba.usuario(usuario.getId())).contentType(MediaType.APPLICATION_JSON).content("""
                         {"titulo":"Sin descripción","fechaEntrega":"2026-12-20","prioridad":"MEDIA","usuarioId":%d,"categoriaId":%d}
                         """.formatted(usuario.getId(), categoria.getId())))
                 .andExpect(status().isCreated());
-        mvc.perform(post("/api/tareas").contentType(MediaType.APPLICATION_JSON).content(
+        mvc.perform(post("/api/tareas").with(IdentidadPrueba.usuario(usuario.getId())).contentType(MediaType.APPLICATION_JSON).content(
                         tarea("Estudiar Spring", "MEDIA", "2026-12-20", Long.MAX_VALUE, categoria.getId())))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isForbidden());
 
         String ubicacion = crearTarea();
-        mvc.perform(put(ubicacion).contentType(MediaType.APPLICATION_JSON).content(
+        mvc.perform(put(ubicacion).with(IdentidadPrueba.usuario(usuario.getId())).contentType(MediaType.APPLICATION_JSON).content(
                         tarea("Estudiar Spring", "MEDIA", "2026-12-20", usuario.getId(), Long.MAX_VALUE)))
                 .andExpect(status().isNotFound());
     }
@@ -130,10 +132,10 @@ class TareaApiTests {
         crearTarea("Alta posterior", "ALTA", "2026-12-23");
         crearTarea("Alta próxima", "ALTA", "2026-12-20");
         String completada = crearTarea("Completada", "ALTA", "2026-12-18");
-        mvc.perform(post(completada + "/completar")).andExpect(status().isOk());
+        mvc.perform(post(completada + "/completar").with(IdentidadPrueba.usuario(usuario.getId()))).andExpect(status().isOk());
         recargarDesdeBase();
 
-        mvc.perform(get("/api/tareas/recomendadas"))
+        mvc.perform(get("/api/tareas/recomendadas").with(IdentidadPrueba.usuario(usuario.getId())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].titulo").value(
                         contains("Alta próxima", "Alta posterior", "Baja")));
@@ -141,7 +143,7 @@ class TareaApiTests {
 
     @Test
     void devuelve404SiLaTareaNoExiste() throws Exception {
-        mvc.perform(get("/api/tareas/{id}", Long.MAX_VALUE))
+        mvc.perform(get("/api/tareas/{id}", Long.MAX_VALUE).with(IdentidadPrueba.usuario(usuario.getId())))
                 .andExpect(status().isNotFound())
                 .andExpect(result -> assertInstanceOf(ResponseStatusException.class, result.getResolvedException()));
     }
@@ -151,7 +153,7 @@ class TareaApiTests {
     }
 
     private String crearTarea(String titulo, String prioridad, String fecha) throws Exception {
-        return mvc.perform(post("/api/tareas").contentType(MediaType.APPLICATION_JSON).content(
+        return mvc.perform(post("/api/tareas").with(IdentidadPrueba.usuario(usuario.getId())).contentType(MediaType.APPLICATION_JSON).content(
                         tarea(titulo, prioridad, fecha, usuario.getId(), categoria.getId())))
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"))

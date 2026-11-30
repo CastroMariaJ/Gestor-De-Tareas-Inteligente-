@@ -23,9 +23,17 @@ public class Usuario {
     @Column(nullable = false, length = 20)
     private String telefono;
 
+    @Column(name = "password_hash", length = 100)
+    private String passwordHash;
+
     public Usuario(String nombre, String email, String telefono){
+        this(nombre, email, telefono, null);
+    }
+
+    public Usuario(String nombre, String email, String telefono, String passwordHash) {
         this.nombre = nombre;
         this.email = email;
         this.telefono = telefono;
+        this.passwordHash = passwordHash;
     }
 }

@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.sql.SQLException;
 
-@RestControllerAdvice(assignableTypes = {UsuarioController.class, CategoriaController.class})
+@RestControllerAdvice(assignableTypes = {AuthController.class, CategoriaController.class})
 public class ConflictoUnicidadHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail resolver(DataIntegrityViolationException error) {

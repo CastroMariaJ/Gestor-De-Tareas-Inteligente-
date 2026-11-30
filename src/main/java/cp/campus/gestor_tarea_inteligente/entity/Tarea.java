@@ -44,17 +44,17 @@ public class Tarea {
 
     public Tarea(String titulo, String descripcion, LocalDate fechaEntrega, Prioridad prioridad,
                  Usuario usuario, Categoria categoria) {
-        actualizar(titulo, descripcion, fechaEntrega, prioridad, usuario, categoria);
+        this.usuario = usuario;
+        actualizar(titulo, descripcion, fechaEntrega, prioridad, categoria);
         this.completado = false;
     }
 
     public void actualizar(String titulo, String descripcion, LocalDate fechaEntrega, Prioridad prioridad,
-                           Usuario usuario, Categoria categoria) {
+                           Categoria categoria) {
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.fechaEntrega = fechaEntrega;
         this.prioridad = prioridad;
-        this.usuario = usuario;
         this.categoria = categoria;
     }
 

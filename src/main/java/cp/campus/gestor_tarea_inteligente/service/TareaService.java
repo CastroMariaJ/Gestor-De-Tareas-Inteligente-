@@ -23,39 +23,40 @@ public class TareaService {
     private final UsuarioService usuarioService;
     private final CategoriaService categoriaService;
 
-    public TareaResponse crear(TareaRequest request) {
-        Usuario usuario = usuarioService.buscar(request.usuarioId());
+    public TareaResponse crear(TareaRequest request, Long usuarioId) {
+        validarPropietario(request, usuarioId);
+        Usuario usuario = usuarioService.buscar(usuarioId);
         Categoria categoria = categoriaService.buscar(request.categoriaId());
         Tarea tarea = new Tarea(request.titulo().trim(), request.descripcion(), request.fechaEntrega(),
                 request.prioridad(), usuario, categoria);
         return toResponse(tareaRepository.save(tarea));
     }
 
-    public List<TareaResponse> listar() {
-        return tareaRepository.findAll().stream().map(this::toResponse).toList();
+    public List<TareaResponse> listar(Long usuarioId) {
+        return tareaRepository.findAllByUsuario_Id(usuarioId).stream().map(this::toResponse).toList();
     }
 
-    public TareaResponse consultar(Long id) {
-        return toResponse(buscar(id));
+    public TareaResponse consultar(Long id, Long usuarioId) {
+        return toResponse(buscar(id, usuarioId));
     }
 
-    public TareaResponse actualizar(Long id, TareaRequest request) {
-        Tarea tarea = buscar(id);
-        Usuario usuario = usuarioService.buscar(request.usuarioId());
+    public TareaResponse actualizar(Long id, TareaRequest request, Long usuarioId) {
+        Tarea tarea = buscar(id, usuarioId);
+        validarPropietario(request, usuarioId);
         Categoria categoria = categoriaService.buscar(request.categoriaId());
         tarea.actualizar(request.titulo().trim(), request.descripcion(), request.fechaEntrega(),
-                request.prioridad(), usuario, categoria);
+                request.prioridad(), categoria);
         return toResponse(tarea);
     }
 
-    public TareaResponse completar(Long id) {
-        Tarea tarea = buscar(id);
+    public TareaResponse completar(Long id, Long usuarioId) {
+        Tarea tarea = buscar(id, usuarioId);
         tarea.marcarComoCompletada();
         return toResponse(tarea);
     }
 
-    public List<TareaResponse> recomendaciones() {
-        return tareaRepository.findAll().stream()
+    public List<TareaResponse> recomendaciones(Long usuarioId) {
+        return tareaRepository.findAllByUsuario_Id(usuarioId).stream()
                 .filter(tarea -> !tarea.isCompletado())
                 .sorted(Comparator.comparing(Tarea::getPrioridad).reversed()
                         .thenComparing(Tarea::getFechaEntrega))
@@ -63,9 +64,15 @@ public class TareaService {
                 .toList();
     }
 
-    Tarea buscar(Long id) {
-        return tareaRepository.findById(id)
+    Tarea buscar(Long id, Long usuarioId) {
+        return tareaRepository.findByIdAndUsuario_Id(id, usuarioId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tarea no encontrada"));
+    }
+
+    private void validarPropietario(TareaRequest request, Long usuarioId) {
+        if (request.usuarioId() != null && !request.usuarioId().equals(usuarioId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solo puedes asignarte tus propias tareas");
+        }
     }
 
     private TareaResponse toResponse(Tarea tarea) {
