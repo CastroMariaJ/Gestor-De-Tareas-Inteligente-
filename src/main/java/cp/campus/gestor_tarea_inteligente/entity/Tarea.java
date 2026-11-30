@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.time.LocalDate;
 
@@ -11,6 +12,7 @@ import java.time.LocalDate;
 @Table(name = "tareas")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
+@DynamicUpdate
 public class Tarea {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -42,13 +44,18 @@ public class Tarea {
 
     public Tarea(String titulo, String descripcion, LocalDate fechaEntrega, Prioridad prioridad,
                  Usuario usuario, Categoria categoria) {
+        actualizar(titulo, descripcion, fechaEntrega, prioridad, usuario, categoria);
+        this.completado = false;
+    }
+
+    public void actualizar(String titulo, String descripcion, LocalDate fechaEntrega, Prioridad prioridad,
+                           Usuario usuario, Categoria categoria) {
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.fechaEntrega = fechaEntrega;
         this.prioridad = prioridad;
         this.usuario = usuario;
         this.categoria = categoria;
-        this.completado = false;
     }
 
     public void marcarComoCompletada() {
