@@ -21,7 +21,6 @@ public record TareaRequest(
         @NotNull
         Prioridad prioridad,
 
-        @NotNull
         Long usuarioId,
 
         @NotNull
