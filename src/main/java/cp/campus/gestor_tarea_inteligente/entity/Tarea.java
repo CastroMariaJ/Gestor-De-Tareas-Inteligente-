@@ -19,7 +19,7 @@ public class Tarea {
     @Column(nullable = false, length = 100)
     private String titulo;
 
-    @Column(nullable = false, length = 150)
+    @Column(length = 500)
     private String descripcion;
 
     @Column(nullable = false)
@@ -30,19 +30,34 @@ public class Tarea {
     private Prioridad prioridad;
 
     @Column(nullable = false)
-    private  boolean completado;
+    private boolean completado;
 
-    public Tarea(String titulo, String descripcion, LocalDate fechaEntrega, Prioridad prioridad, boolean completado){
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "usuario_id", nullable = false)
+    private Usuario usuario;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "categoria_id", nullable = false)
+    private Categoria categoria;
+
+    public Tarea(String titulo, String descripcion, LocalDate fechaEntrega, Prioridad prioridad,
+                 Usuario usuario, Categoria categoria) {
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.fechaEntrega = fechaEntrega;
         this.prioridad = prioridad;
-        this.completado = completado;
+        this.usuario = usuario;
+        this.categoria = categoria;
+        this.completado = false;
+    }
+
+    public void marcarComoCompletada() {
+        this.completado = true;
     }
 
     public enum Prioridad {
-        Baja,
-        Media,
-        Alta
+        BAJA,
+        MEDIA,
+        ALTA
     }
 }

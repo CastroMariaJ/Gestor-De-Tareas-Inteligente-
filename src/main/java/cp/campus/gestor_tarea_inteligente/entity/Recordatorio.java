@@ -19,10 +19,15 @@ public class Recordatorio {
     private LocalDateTime fechaHora;
 
     @Column(nullable = false)
-    private  boolean enviado;
+    private boolean enviado;
 
-    public Recordatorio(LocalDateTime fechaHora){
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "tarea_id", nullable = false)
+    private Tarea tarea;
+
+    public Recordatorio(LocalDateTime fechaHora, Tarea tarea) {
         this.fechaHora = fechaHora;
+        this.tarea = tarea;
         this.enviado = false;
     }
 }

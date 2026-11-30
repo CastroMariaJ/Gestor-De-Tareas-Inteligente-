@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 public record RecordatorioResponse(
         Long id,
         LocalDateTime fechaHora,
-        boolean enviado
+        boolean enviado,
+        Long tareaId
 ) {
 }

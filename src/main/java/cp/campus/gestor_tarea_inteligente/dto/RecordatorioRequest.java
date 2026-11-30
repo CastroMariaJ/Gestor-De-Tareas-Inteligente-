@@ -8,6 +8,9 @@ import java.time.LocalDateTime;
 public record RecordatorioRequest(
     @NotNull
     @FutureOrPresent
-    LocalDateTime fechaHora
+    LocalDateTime fechaHora,
+
+    @NotNull
+    Long tareaId
 ) {
 }
